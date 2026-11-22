@@ -22,7 +22,7 @@ Format sonrası ya da sürücüsü eksik bir bilgisayarda programı açın; eksi
 
 ## İndirme
 
-[Releases](../../releases) sayfasından `Surucu-Kurulum.exe`'yi indirin.
+**[Surucu-Kurulum.exe'yi indir](https://github.com/onselozden/Surucu-Kurulum/raw/main/indir/Surucu-Kurulum.exe)**
 
 Program imzasız olduğu için Windows "Bilinmeyen yayımcı" uyarısı verebilir: **Ek bilgi → Yine de çalıştır**.
 
