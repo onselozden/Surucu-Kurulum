@@ -13,14 +13,15 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("Sürücü Kurulum")]
 [assembly: AssemblyCompany("Önsel Özden")]
 [assembly: AssemblyCopyright("Hazırlayan: Önsel Özden")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 static class Program
 {
     [STAThread]
     static void Main()
     {
+        Guncelleme.Basla();
         bool yonetici = false;
         try { yonetici = new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator); } catch { }
         if (!yonetici)
@@ -133,6 +134,7 @@ class AnaForm : Form
         mTema.DropDownItems.Add(miAcik); mTema.DropDownItems.Add(miKoyu);
         var mHak = new ToolStripMenuItem("Hakkında", null, delegate { using (var h = new HakkindaForm(tema)) h.ShowDialog(this); });
         menu.Items.Add(mTema); menu.Items.Add(mHak);
+        Guncelleme.Bagla(this, menu, () => calisiyor);
         MainMenuStrip = menu;
 
         int y0 = 34, W = 640;
@@ -175,8 +177,8 @@ class AnaForm : Form
         BackColor = t.Zemin;
         menu.BackColor = t.Kart; menu.ForeColor = t.Yazi;
         menu.Renderer = new ToolStripProfessionalRenderer(new MenuRenk(t));
-        foreach (ToolStripMenuItem m in menu.Items)
-        {
+        foreach (ToolStripItem i_ in menu.Items)
+        { var m = i_ as ToolStripMenuItem; if (m == null) continue;
             m.ForeColor = t.Yazi;
             foreach (ToolStripItem a in m.DropDownItems) { a.BackColor = t.Kart; a.ForeColor = t.Yazi; }
         }
@@ -387,7 +389,7 @@ class HakkindaForm : Form
         var ik = Logo.Ikon(); if (ik != null) Icon = ik;
         var pbx = new PictureBox { Image = Logo.Al(), SizeMode = PictureBoxSizeMode.Zoom, Size = new Size(80, 80), Location = new Point(130, 20) };
         var ad = new Label { Text = "Sürücü Kurulum", Font = new Font("Segoe UI", 13f, FontStyle.Bold), ForeColor = t.Yazi, TextAlign = ContentAlignment.MiddleCenter, Location = new Point(0, 108), Size = new Size(340, 28) };
-        var sur = new Label { Text = "Sürüm 1.0", ForeColor = t.Soluk, TextAlign = ContentAlignment.MiddleCenter, Location = new Point(0, 136), Size = new Size(340, 22) };
+        var sur = new Label { Text = "Sürüm 1.1", ForeColor = t.Soluk, TextAlign = ContentAlignment.MiddleCenter, Location = new Point(0, 136), Size = new Size(340, 22) };
         var haz = new Label { Text = "Hazırlayan: Önsel Özden", Font = new Font("Segoe UI", 11f, FontStyle.Bold), ForeColor = t.Yazi, TextAlign = ContentAlignment.MiddleCenter, Location = new Point(0, 166), Size = new Size(340, 24) };
         var tamam = new Button { Text = "Tamam", DialogResult = DialogResult.OK, Size = new Size(100, 32), Location = new Point(120, 210), FlatStyle = FlatStyle.Flat, BackColor = t.Vurgu, ForeColor = Color.White };
         tamam.FlatAppearance.BorderSize = 0;

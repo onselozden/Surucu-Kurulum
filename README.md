@@ -22,7 +22,7 @@ Format sonrası ya da sürücüsü eksik bir bilgisayarda programı açın; eksi
 
 ## İndirme
 
-**[Surucu-Kurulum.exe'yi indir](https://github.com/onselozden/Surucu-Kurulum/raw/main/indir/Surucu-Kurulum.exe)**
+**[Surucu-Kurulum.zip'i indir](https://github.com/onselozden/Surucu-Kurulum/releases/latest/download/Surucu-Kurulum.zip)**
 
 Program imzasız olduğu için Windows "Bilinmeyen yayımcı" uyarısı verebilir: **Ek bilgi → Yine de çalıştır**.
 
@@ -38,3 +38,6 @@ mcs -target:winexe -codepage:utf8 -win32res:assets/app.res -resource:assets/logo
 ## Hazırlayan
 
 Önsel Özden
+
+## Güncelleme
+Program açılınca yeni sürüme kendisi bakar. Yeni sürüm varsa sağ üstte mavi **Güncelle** düğmesi çıkar; basınca indirir, kendini yeniler ve yeniden açılır.

@@ -1,0 +1,43 @@
+name: Derle
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Exe derle
+        run: |
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /codepage:65001 /win32icon:assets\logo.ico /win32manifest:assets\app.manifest /resource:assets\logo96.png,logo96.png /resource:assets\logo.ico,logo.ico /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll /r:System.IO.Compression.dll /r:Microsoft.CSharp.dll /out:Surucu-Kurulum.exe src\*.cs
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Compress-Archive -Path Surucu-Kurulum.exe -DestinationPath Surucu-Kurulum.zip -Force
+          $v = [Reflection.AssemblyName]::GetAssemblyName((Resolve-Path Surucu-Kurulum.exe)).Version
+          $s = "$($v.Major).$($v.Minor)"; if ($v.Build -gt 0) { $s += ".$($v.Build)" }
+          [IO.File]::WriteAllText("$PWD\surum.txt", $s + "`n" + (Get-FileHash Surucu-Kurulum.zip -Algorithm SHA256).Hash.ToLower() + "`n")
+          "SURUM=$s" >> $env:GITHUB_ENV
+
+      - name: Kendini guncelleme denemesi
+        run: ./test/guncelle.ps1 -Exe Surucu-Kurulum.exe -Zip Surucu-Kurulum.zip -Refs "System.Windows.Forms.dll,System.Drawing.dll,System.Core.dll,System.IO.Compression.dll,Microsoft.CSharp.dll"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Surucu-Kurulum
+          path: Surucu-Kurulum.zip
+
+      # Surum numarasi (AssemblyVersion) degismeden yeni yayin cikmaz; surum.txt programlarin guncelleme icin baktigi dosyadir
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "v$env:SURUM" *> $null
+          if ($LASTEXITCODE -eq 0) { "v$env:SURUM zaten yayinda"; exit 0 }
+          gh release create "v$env:SURUM" Surucu-Kurulum.zip surum.txt --latest -t "Surucu Kurulum v$env:SURUM" -n "Surucu-Kurulum.zip'i indirip icindeki exe'yi calistirin. Yeni surumu program kendisi bulur, sag ustteki Guncelle dugmesiyle guncellenir."
+          exit $LASTEXITCODE
