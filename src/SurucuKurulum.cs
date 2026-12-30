@@ -92,7 +92,7 @@ class AnaForm : Form
     ListView lv;
     ProgressBar pb;
     Button btnTara, btnTumu, btnKur;
-    bool calisiyor;
+    bool calisiyor, tariyor;
 
     ListView ListeYap(int y, int h, string c2)
     {
@@ -134,7 +134,7 @@ class AnaForm : Form
         mTema.DropDownItems.Add(miAcik); mTema.DropDownItems.Add(miKoyu);
         var mHak = new ToolStripMenuItem("Hakkında", null, delegate { using (var h = new HakkindaForm(tema)) h.ShowDialog(this); });
         menu.Items.Add(mTema); menu.Items.Add(mHak);
-        Guncelleme.Bagla(this, menu, () => calisiyor);
+        Guncelleme.Bagla(this, menu, () => calisiyor && !tariyor); // tarama yarıda kesilebilir, kurulum kesilemez
         MainMenuStrip = menu;
 
         int y0 = 34, W = 640;
@@ -209,14 +209,14 @@ class AnaForm : Form
 
     void Mesgul(bool m, string yazi)
     {
-        calisiyor = m;
+        calisiyor = m; if (!m) tariyor = false;
         btnTara.Enabled = btnTumu.Enabled = btnKur.Enabled = !m;
         if (yazi != null) lblIslem.Text = yazi;
     }
 
     void Tara()
     {
-        Mesgul(true, "Windows Update'te eksik sürücüler aranıyor... (birkaç dakika sürebilir)");
+        tariyor = true; Mesgul(true, "Windows Update'te eksik sürücüler aranıyor... (birkaç dakika sürebilir)");
         lv.Items.Clear();
         pb.Style = ProgressBarStyle.Marquee;
 
@@ -348,7 +348,7 @@ class AnaForm : Form
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        if (calisiyor && MessageBox.Show(this, "İşlem sürüyor. Yine de kapatılsın mı?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+        if (calisiyor && !(tariyor && Guncelleme.Kapaniyor) && MessageBox.Show(this, "İşlem sürüyor. Yine de kapatılsın mı?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
             e.Cancel = true;
         base.OnFormClosing(e);
     }

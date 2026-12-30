@@ -19,7 +19,7 @@ static class Guncelleme
     static readonly Version Ben = Uclu(Assembly.GetExecutingAssembly().GetName().Version);
     static string Yol { get { return Application.ExecutablePath; } }
     static Form form; static Func<bool> mesgul; static ToolStripButton dugme; static Version yeni; static string ozet; static bool suruyor;
-    public static bool Guncellendi; // bu açılış güncellemenin ardından mı
+    public static bool Guncellendi, Kapaniyor; // bu açılış güncellemenin ardından mı
 
     static Version Uclu(Version v) { return new Version(v.Major, v.Minor, Math.Max(0, v.Build)); }
     static Version Coz(string s) { Version v; return Version.TryParse((s ?? "").Trim(), out v) ? Uclu(v) : null; }
@@ -106,7 +106,7 @@ static class Guncelleme
         string yol = Yol, gec = yol + ".yeni", eski = yol + ".eski"; File.WriteAllBytes(gec, b); // çalışan exe silinemez ama adı değiştirilebilir
         try { if (Uclu(AssemblyName.GetAssemblyName(gec).Version).CompareTo(yeni) != 0) throw new InvalidDataException("İnen dosya beklenen sürüm değil."); if (File.Exists(eski)) File.Delete(eski); File.Move(yol, eski); } catch (Exception) { try { File.Delete(gec); } catch (Exception) { } throw; }
         try { File.Move(gec, yol); Baslat(yol); } catch (Exception) { try { if (File.Exists(yol)) File.Delete(yol); File.Move(eski, yol); } catch (Exception) { } throw; }
-        form.Close(); if (!form.IsDisposed) Application.Exit();
+        Kapaniyor = true; form.Close(); if (!form.IsDisposed) Application.Exit();
     }
     static void Baslat(string yol)
     {
